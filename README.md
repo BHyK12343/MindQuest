@@ -45,17 +45,17 @@
 | `GET` | `/users/me/attempts` | JWT | История прохождений текущего пользователя |
 | `GET` | `/` | Анонимно | Веб-страница для прохождения теста и истории |
 
-##1. Главная страница и вход
+##  1. Главная страница и вход
 ##<img width="919" height="760" alt="image" src="https://github.com/user-attachments/assets/96c3b07e-eaa6-4e1b-91c4-6c831dcdcae8" />
-##2. Загруженный тест
+##  2. Загруженный тест
 ##<img width="921" height="922" alt="image" src="https://github.com/user-attachments/assets/b163dfad-08eb-40bf-a47d-3225428b8468" />
-##3. Результат прохождения: балл и интерпретация
+##  3. Результат прохождения: балл и интерпретация
 ##<img width="850" height="956" alt="image" src="https://github.com/user-attachments/assets/a8a1fcd8-d632-4c79-90d0-b72bedf3c26d" />
-4. История прохождений в личном кабинете
+##  4. История прохождений в личном кабинете
 ##<img width="727" height="390" alt="image" src="https://github.com/user-attachments/assets/3a857082-765b-480c-92f2-6cd0798110ac" />
-##5. Проверка API через MindQuest.http
+##  5. Проверка API через MindQuest.http
 ##<img width="449" height="619" alt="image" src="https://github.com/user-attachments/assets/3bc04406-d2f8-4ef6-b41a-e4ea1d5c3a4d" />
-##6. Хранение тестов и результатов в SQLite
+##  6. Хранение тестов и результатов в SQLite
 ##<img width="1588" height="682" alt="image" src="https://github.com/user-attachments/assets/6f035323-cb4d-4898-a988-a880d6a38e1b" />
 
 
