@@ -31,7 +31,7 @@ namespace MindQuest.DTOs
         public int QuestionsCount { get; set; }
     }
 
-    // === DTO для GET /tests/{id} ===
+
     public class TestDetailsDto
     {
         public int Id { get; set; }
