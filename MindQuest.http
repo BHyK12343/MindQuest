@@ -1,0 +1,40 @@
+@MindQuest_HostAddress = https://localhost:7259
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyZmJhNDk1YS0yMTFmLTQ2MWUtOWM5Ni1hNzQ0ZmY4MGNmNTIiLCJqdGkiOiIwM2UwOTEzMy04MTBjLTRkODQtODExOC05OGM4N2M4MWRjOWYiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGVzdHVzZXIiLCJleHAiOjE3OTc3OTQyMjksImlzcyI6Ik1pbmRRdWVzdEFwaSIsImF1ZCI6Ik1pbmRRdWVzdENsaWVudCJ9.4peikzC6nmKWXwURE3ahh0ctus45H5-gwSY58WeUXGY
+
+### 1. Регистрация пользователя
+POST {{MindQuest_HostAddress}}/auth/register
+Content-Type: application/json
+
+{
+  "login": "testuser",
+  "password": "Password123"
+}
+
+### 2. Логин (скопируйте token из ответа)
+POST {{MindQuest_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "login": "testuser",
+  "password": "Password123"
+}
+
+### 3. Получение профиля
+GET {{MindQuest_HostAddress}}/users/me
+Authorization: Bearer {{token}}
+
+### 4. Пройти тест 1
+POST {{MindQuest_HostAddress}}/tests/1/attempts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "answers": [
+    { "questionId": 1, "optionId": 3 },
+    { "questionId": 2, "optionId": 7 }
+  ]
+}
+
+### 5. История моих прохождений
+GET {{MindQuest_HostAddress}}/users/me/attempts
+Authorization: Bearer {{token}}

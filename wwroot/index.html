@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindQuest — Тесты</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 24px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #4f46e5;
+            margin-bottom: 4px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+        input, select, button {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+        }
+
+        button {
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background: #4338ca;
+            }
+
+            button.secondary {
+                background: #e5e7eb;
+                color: #111827;
+            }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .option {
+            display: block;
+            margin: 6px 0;
+            cursor: pointer;
+        }
+
+        .result {
+            background: #eef2ff;
+            border-left: 4px solid #4f46e5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .history-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MindQuest</h1>
+        <p class="muted">Пройдите психологический тест и посмотрите историю в личном кабинете</p>
+
+        <!-- Авторизация -->
+        <div class="card">
+            <h3>Вход / Регистрация</h3>
+            <div class="row">
+                <input id="login" placeholder="Логин" value="testuser" />
+                <input id="password" type="password" placeholder="Пароль" value="Password123" />
+            </div>
+            <div class="row">
+                <button onclick="login()">Войти</button>
+                <button class="secondary" onclick="register()">Зарегистрироваться</button>
+                <button class="secondary" onclick="logout()">Выйти</button>
+            </div>
+            <div id="authStatus" class="muted"></div>
+        </div>
+
+        <!-- Прохождение теста -->
+        <div class="card" id="testSection">
+            <h3>Прохождение теста</h3>
+            <div class="row">
+                <label>ID теста: <input id="testId" type="number" value="1" style="width:80px" /></label>
+                <button onclick="loadTest()">Загрузить тест</button>
+            </div>
+            <div id="testContent"></div>
+            <button id="submitBtn" class="hidden" onclick="submitAttempt()">Отправить ответы</button>
+            <div id="attemptResult"></div>
+        </div>
+
+        <!-- История -->
+        <div class="card">
+            <h3>История прохождений</h3>
+            <button onclick="loadHistory()">Обновить историю</button>
+            <div id="historyContent" class="muted">Нажмите «Обновить историю»</div>
+        </div>
+    </div>
+
+    <script>
+    const API = ''; // тот же origin
+    let token = localStorage.getItem('mq_token') || '';
+
+    function setAuthStatus(text) {
+        document.getElementById('authStatus').innerText = text;
+    }
+
+    if (token) setAuthStatus('Токен найден в localStorage');
+
+    async function register() {
+        const login = document.getElementById('login').value;
+        const password = document.getElementById('password').value;
+        const res = await fetch(`${API}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login, password })
+        });
+        const data = await res.json();
+        setAuthStatus(res.ok ? 'Регистрация успешна, теперь войдите.' : 'Ошибка регистрации: ' + JSON.stringify(data));
+    }
+
+    async function login() {
+        const login = document.getElementById('login').value;
+        const password = document.getElementById('password').value;
+        const res = await fetch(`${API}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ login, password })
+        });
+        if (!res.ok) {
+            setAuthStatus('Ошибка входа: ' + await res.text());
+            return;
+        }
+        const data = await res.json();
+        token = data.token;
+        localStorage.setItem('mq_token', token);
+        setAuthStatus('Вы вошли. Токен сохранён.');
+        await loadHistory();
+    }
+
+    function logout() {
+        token = '';
+        localStorage.removeItem('mq_token');
+        setAuthStatus('Вы вышли из аккаунта.');
+        document.getElementById('historyContent').innerText = 'Нажмите «Обновить историю»';
+    }
+
+    async function loadTest() {
+        if (!token) return setAuthStatus('Сначала войдите.');
+        const id = document.getElementById('testId').value;
+        const res = await fetch(`${API}/tests/${id}`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) {
+            document.getElementById('testContent').innerHTML = `<div class="muted">Не удалось загрузить тест ${id} (${res.status})</div>`;
+            return;
+        }
+        const test = await res.json();
+        let html = `<h4>${test.title}</h4><p class="muted">${test.description || ''}</p>`;
+        for (const q of test.questions) {
+            html += `<div class="question"><b>${q.text}</b>`;
+            for (const o of q.options) {
+                html += `<label class="option">
+                    <input type="radio" name="q_${q.id}" value="${o.id}" /> ${o.text}
+                </label>`;
+            }
+            html += `</div>`;
+        }
+        document.getElementById('testContent').innerHTML = html;
+        document.getElementById('submitBtn').classList.remove('hidden');
+        document.getElementById('attemptResult').innerHTML = '';
+    }
+
+    async function submitAttempt() {
+        if (!token) return setAuthStatus('Сначала войдите.');
+        const id = document.getElementById('testId').value;
+        const answers = [];
+
+        const testHtml = document.getElementById('testContent').querySelectorAll('.question');
+        // Собираем выбранные radio по name q_*
+        const radioGroups = new Set();
+        document.querySelectorAll('#testContent input[type=radio]').forEach(r => radioGroups.add(r.name));
+
+        for (const name of radioGroups) {
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            if (!selected) {
+                alert('Ответьте на все вопросы');
+                return;
+            }
+            const questionId = parseInt(name.replace('q_', ''), 10);
+            answers.push({ questionId, optionId: parseInt(selected.value, 10) });
+        }
+
+        const res = await fetch(`${API}/tests/${id}/attempts`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({ answers })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            document.getElementById('attemptResult').innerHTML =
+                `<div class="result">Ошибка: ${data.error || res.status}</div>`;
+            return;
+        }
+
+        document.getElementById('attemptResult').innerHTML = `
+            <div class="result">
+                <h4>${data.testTitle}</h4>
+                <p><b>Балл:</b> ${data.totalScore} из ${data.maxScore}</p>
+                <p><b>Интерпретация:</b> ${data.interpretationTitle || '—'}</p>
+                <p>${data.interpretationDescription || ''}</p>
+                ${data.interpretationRecommendation ? `<p><b>Рекомендация:</b> ${data.interpretationRecommendation}</p>` : ''}
+            </div>
+        `;
+        await loadHistory();
+    }
+
+    async function loadHistory() {
+        if (!token) return;
+        const res = await fetch(`${API}/users/me/attempts`, {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const container = document.getElementById('historyContent');
+        if (!res.ok) {
+            container.innerHTML = `<span class="muted">Не удалось получить историю (${res.status})</span>`;
+            return;
+        }
+        const list = await res.json();
+        if (!list.length) {
+            container.innerHTML = '<span class="muted">Прохождений пока нет</span>';
+            return;
+        }
+        container.innerHTML = list.map(a => `
+            <div class="history-item">
+                <b>${a.testTitle}</b> — ${a.totalScore}/${a.maxScore}
+                <div class="muted">${a.interpretationTitle || ''} • ${new Date(a.completedAt).toLocaleString()}</div>
+            </div>
+        `).join('');
+    }
+    </script>
+</body>
+</html>
