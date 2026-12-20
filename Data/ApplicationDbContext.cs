@@ -5,8 +5,7 @@ using MindQuest.Models;
 
 namespace MindQuest.Data;
 
-// Используйте тот базовый класс, который у вас уже есть:
-// IdentityDbContext<IdentityUser> или DbContext + Identity настройки
+
 public class ApplicationDbContext : IdentityDbContext<IdentityUser>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
