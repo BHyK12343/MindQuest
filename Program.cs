@@ -7,11 +7,11 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. База данных SQLite
+// 1. ГЃГ Г§Г  Г¤Г Г­Г­Г»Гµ SQLite
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. Настройка Identity 
+// 2. ГЌГ Г±ГІГ°Г®Г©ГЄГ  Identity 
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -22,7 +22,7 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// 3. Настройка JWT (токены)
+// 3. ГЌГ Г±ГІГ°Г®Г©ГЄГ  JWT (ГІГ®ГЄГҐГ­Г»)
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var key = Encoding.UTF8.GetBytes(jwtSettings["SigningKey"]!);
 
@@ -53,47 +53,47 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate(); // если ещё не вызываете
+    db.Database.Migrate(); 
 
     if (!db.Tests.Any())
     {
         var test = new MindQuest.Models.Test
         {
-            Title = "Шкала стресса",
-            Description = "Оценка уровня стресса за последние 2 недели",
+            Title = "ГГЄГ Г«Г  Г±ГІГ°ГҐГ±Г±Г ",
+            Description = "ГЋГ¶ГҐГ­ГЄГ  ГіГ°Г®ГўГ­Гї Г±ГІГ°ГҐГ±Г±Г  Г§Г  ГЇГ®Г±Г«ГҐГ¤Г­ГЁГҐ 2 Г­ГҐГ¤ГҐГ«ГЁ",
             MaxScore = 6,
             Questions = new()
             {
                 new()
                 {
-                    Text = "Как часто вы чувствовали напряжение?",
+                    Text = "ГЉГ ГЄ Г·Г Г±ГІГ® ГўГ» Г·ГіГўГ±ГІГўГ®ГўГ Г«ГЁ Г­Г ГЇГ°ГїГ¦ГҐГ­ГЁГҐ?",
                     Order = 1,
                     Options = new()
                     {
-                        new() { Text = "Никогда", Score = 0 },
-                        new() { Text = "Иногда", Score = 1 },
-                        new() { Text = "Часто", Score = 2 },
-                        new() { Text = "Почти всегда", Score = 3 }
+                        new() { Text = "ГЌГЁГЄГ®ГЈГ¤Г ", Score = 0 },
+                        new() { Text = "Г€Г­Г®ГЈГ¤Г ", Score = 1 },
+                        new() { Text = "Г—Г Г±ГІГ®", Score = 2 },
+                        new() { Text = "ГЏГ®Г·ГІГЁ ГўГ±ГҐГЈГ¤Г ", Score = 3 }
                     }
                 },
                 new()
                 {
-                    Text = "Как часто вы испытывали тревогу?",
+                    Text = "ГЉГ ГЄ Г·Г Г±ГІГ® ГўГ» ГЁГ±ГЇГ»ГІГ»ГўГ Г«ГЁ ГІГ°ГҐГўГ®ГЈГі?",
                     Order = 2,
                     Options = new()
                     {
-                        new() { Text = "Никогда", Score = 0 },
-                        new() { Text = "Иногда", Score = 1 },
-                        new() { Text = "Часто", Score = 2 },
-                        new() { Text = "Почти всегда", Score = 3 }
+                        new() { Text = "ГЌГЁГЄГ®ГЈГ¤Г ", Score = 0 },
+                        new() { Text = "Г€Г­Г®ГЈГ¤Г ", Score = 1 },
+                        new() { Text = "Г—Г Г±ГІГ®", Score = 2 },
+                        new() { Text = "ГЏГ®Г·ГІГЁ ГўГ±ГҐГЈГ¤Г ", Score = 3 }
                     }
                 }
             },
             Interpretations = new()
             {
-                new() { MinScore = 0, MaxScore = 2, Title = "Низкий стресс", Description = "Уровень стресса в норме." },
-                new() { MinScore = 3, MaxScore = 4, Title = "Умеренный стресс", Description = "Стоит обратить внимание на отдых.", Recommendation = "Попробуйте дыхательные практики." },
-                new() { MinScore = 5, MaxScore = 6, Title = "Высокий стресс", Description = "Высокий уровень напряжения.", Recommendation = "Рекомендуется консультация специалиста." }
+                new() { MinScore = 0, MaxScore = 2, Title = "ГЌГЁГ§ГЄГЁГ© Г±ГІГ°ГҐГ±Г±", Description = "Г“Г°Г®ГўГҐГ­Гј Г±ГІГ°ГҐГ±Г±Г  Гў Г­Г®Г°Г¬ГҐ." },
+                new() { MinScore = 3, MaxScore = 4, Title = "Г“Г¬ГҐГ°ГҐГ­Г­Г»Г© Г±ГІГ°ГҐГ±Г±", Description = "Г‘ГІГ®ГЁГІ Г®ГЎГ°Г ГІГЁГІГј ГўГ­ГЁГ¬Г Г­ГЁГҐ Г­Г  Г®ГІГ¤Г»Гµ.", Recommendation = "ГЏГ®ГЇГ°Г®ГЎГіГ©ГІГҐ Г¤Г»ГµГ ГІГҐГ«ГјГ­Г»ГҐ ГЇГ°Г ГЄГІГЁГЄГЁ." },
+                new() { MinScore = 5, MaxScore = 6, Title = "Г‚Г»Г±Г®ГЄГЁГ© Г±ГІГ°ГҐГ±Г±", Description = "Г‚Г»Г±Г®ГЄГЁГ© ГіГ°Г®ГўГҐГ­Гј Г­Г ГЇГ°ГїГ¦ГҐГ­ГЁГї.", Recommendation = "ГђГҐГЄГ®Г¬ГҐГ­Г¤ГіГҐГІГ±Гї ГЄГ®Г­Г±ГіГ«ГјГІГ Г¶ГЁГї Г±ГЇГҐГ¶ГЁГ Г«ГЁГ±ГІГ ." }
             }
         };
 
@@ -104,8 +104,8 @@ using (var scope = app.Services.CreateScope())
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
-app.UseDefaultFiles();     // чтобы "/" открывал index.html
-app.UseStaticFiles();      // раздача файлов из wwwroot
+app.UseDefaultFiles();     
+app.UseStaticFiles();      
 app.UseAuthorization();
 
 app.MapControllers();
